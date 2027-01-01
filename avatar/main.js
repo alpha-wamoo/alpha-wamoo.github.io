@@ -41,6 +41,22 @@ const renderer = new THREE.WebGLRenderer({
     antialias: true
 });
 
+renderer.domElement.addEventListener(
+    "webglcontextlost",
+    (event) => {
+        event.preventDefault();
+        console.error("WebGL context lost");
+        status.textContent = "WebGL Context Lost";
+    }
+);
+
+renderer.domElement.addEventListener(
+    "webglcontextrestored",
+    () => {
+        console.log("WebGL context restored");
+    }
+);
+
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(container.clientWidth, container.clientHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
