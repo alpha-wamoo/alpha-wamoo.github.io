@@ -14,6 +14,8 @@ let blinkTimer = 0;
 let blinkDuration = 0;
 let nextBlinkTime = 2;
 let isBlinking = false;
+/**@type {VrmExpressionManager} */
+let vrmExpressionManager = null;
 
 const container = document.getElementById("canvas-container");
 const status = document.getElementById("status");
@@ -99,7 +101,6 @@ scene.add(directionalLight);
 
 // VRMモデル読み込み
 let currentVrm = null;
-
 const loader = new GLTFLoader();
 
 loader.register((parser) => {
@@ -120,6 +121,14 @@ loader.load(
         // シーンに追加
         currentVrm = vrm;
         scene.add(vrm.scene);
+        vrmExpressionManager = new VrmExpressionManager(vrm, {
+            neutral: "neutral",
+            happy: "happy",
+            angry: "angry",
+            relaxed: "relaxed",
+            sad: "sad",
+            surprised: "Surprised"
+        });
 
         status.textContent = "Model Loaded";
 
@@ -241,3 +250,76 @@ document.getElementById("expression-happy").addEventListener("click", () => {
         1
     );
 });
+
+vrmExpressionManager.getAvailableExpressionKeys().forEach(exprKey => {
+    const button = document.createElement("button");
+    const exprName = vrmExpressionManager.getExpressionName(exprKey);
+    button.textContent = exprName;
+    button.onClick = () => vrmExpressionManager.setExpression(exprKey);
+
+    document.getElementById("controls").appendChild(button);
+});
+
+class VrmExpressionManager {
+    /**@type {{[key: string]: string}} */
+    availableExpressions = {};
+    vrm;
+    manager;
+
+    /**
+     * @constructor
+     * @param {THREE.VRM} vrm 
+     * @param {{[key: string]: string}} availableExpressions 
+     */
+    constructor(vrm, availableExpressions){
+        this.vrm = vrm;
+        this.manager = vrm.expressionManager;
+        this.availableExpressions = availableExpressions;
+    }
+
+    /**
+     * 
+     * @param {string} key 
+     * @returns {undefined}
+     */
+    setExpression(key){
+        if (!this.vrm) return;
+
+        const name = this.availableExpressions[key];
+        if (!name) return;
+
+        const expressions = Object.values(this.expressions);
+        for (const expression of expressions) {
+            this.manager.setValue(
+                expression,
+                expression === name ? 1 : 0
+            );
+        }
+    }
+
+    /**
+     * @returns {string[]}
+     */
+    getAvailableExpressionNames(){
+        return Object.values(this.availableExpressions);
+    }
+
+    /**
+     * @returns {string[]}
+     */
+    getAvailableExpressionKeys(){
+        return Object.keys(this.availableExpressions);
+    }
+
+    /**
+     * @param {string} key 
+     * @returns {string|null}
+     */
+    getExpressionName(key){
+        if (!this.vrm) return null;
+        const exprName = this.availableExpressions[key];
+        if (!exprName) return null;
+
+        return exprName;
+    }
+}
