@@ -121,7 +121,7 @@ loader.load(
         vrmBlinkController = new VrmBlinkController(vrm, {
             minInterval: 2,
             maxInterval: 5,
-            duration: 0.15
+            duration: 0.2
         });
 
         status.textContent = "Model Loaded";
