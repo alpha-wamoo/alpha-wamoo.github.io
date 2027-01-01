@@ -9,9 +9,11 @@ import {
 } from "@pixiv/three-vrm";
 
 
-// ==============================
 // 基本設定
-// ==============================
+let blinkTimer = 0;
+let blinkDuration = 0;
+let nextBlinkTime = 2;
+let isBlinking = false;
 
 const container = document.getElementById("canvas-container");
 const status = document.getElementById("status");
@@ -21,10 +23,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x10131c);
 
 
-// ==============================
 // カメラ
-// ==============================
-
 const camera = new THREE.PerspectiveCamera(
     35,
     container.clientWidth / container.clientHeight,
@@ -36,10 +35,7 @@ camera.position.set(0, 1.5, 5);
 camera.lookAt(0, 1, 0);
 
 
-// ==============================
 // Renderer
-// ==============================
-
 const renderer = new THREE.WebGLRenderer({
     antialias: true
 });
@@ -57,10 +53,8 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 container.appendChild(renderer.domElement);
 
-// ==============================
-// カメラ操作
-// ==============================
 
+// カメラ操作
 const controls = new OrbitControls(camera, renderer.domElement);
 
 // 注視点
@@ -84,10 +78,7 @@ controls.maxPolarAngle = Math.PI * 0.85;
 controls.update();
 
 
-// ==============================
 // ライティング
-// ==============================
-
 const ambientLight = new THREE.HemisphereLight(
     0xffffff,
     0x303050,
@@ -106,10 +97,7 @@ directionalLight.position.set(2, 4, 3);
 scene.add(directionalLight);
 
 
-// ==============================
 // VRMモデル読み込み
-// ==============================
-
 let currentVrm = null;
 
 const loader = new GLTFLoader();
@@ -136,6 +124,15 @@ loader.load(
         status.textContent = "Model Loaded";
 
         console.log("VRM loaded:", vrm);
+
+        // 表情一覧を取得
+        const expressions = vrm.expressionManager.expressions;
+
+        console.log("Available expressions:");
+
+        for (const expression of expressions) {
+            console.log(expression.expressionName);
+        }
     },
 
     (progress) => {
@@ -161,10 +158,7 @@ loader.load(
 );
 
 
-// ==============================
 // アニメーション
-// ==============================
-
 const clock = new THREE.Clock();
 
 function animate() {
@@ -175,6 +169,28 @@ function animate() {
 
     if (currentVrm) {
         currentVrm.update(deltaTime);
+
+        blinkTimer += deltaTime;
+        if (!isBlinking && blinkTimer >= nextBlinkTime) {
+            isBlinking = true;
+            blinkDuration = 0;
+        }
+
+        if (isBlinking) {
+            blinkDuration += deltaTime;
+
+            // まばたきの開閉
+            const blinkValue = Math.sin(Math.PI * blinkDuration / 0.15);
+            currentVrm.expressionManager.setValue("blink", blinkValue);
+
+            if (blinkDuration >= 0.15) {
+                isBlinking = false;
+                blinkTimer = 0;
+                nextBlinkTime = 2 + Math.random() * 3;
+
+                currentVrm.expressionManager.setValue("blink", 0);
+            }
+        }
     }
 
     controls.update();
@@ -185,10 +201,7 @@ function animate() {
 animate();
 
 
-// ==============================
 // 画面サイズ変更
-// ==============================
-
 function resize() {
 
     const width = container.clientWidth;
@@ -203,15 +216,28 @@ function resize() {
 window.addEventListener("resize", resize);
 
 
-// ==============================
-// カメラリセット
-// ==============================
+// ボタン押下
+document.getElementById("reset-camera").addEventListener("click", () => {
+    camera.position.set(0, 1.5, 5);
+    controls.target.set(0, 1, 0);
 
-document.getElementById("reset-camera")
-    .addEventListener("click", () => {
+    controls.update();
+});
 
-        camera.position.set(0, 1.5, 5);
-        controls.target.set(0, 1, 0);
+document.getElementById("expression-normal").addEventListener("click", () => {
+    if (!currentVrm) return;
 
-        controls.update();
-    });
+    currentVrm.expressionManager.setValue(
+        "happy",
+        0
+    );
+});
+
+document.getElementById("expression-happy").addEventListener("click", () => {
+    if (!currentVrm) return;
+
+    currentVrm.expressionManager.setValue(
+        "happy",
+        1
+    );
+});
