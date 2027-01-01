@@ -89,18 +89,11 @@ scene.add(directionalLight);
 
 
 // VRMモデル読み込み
-let currentVrm = null;
+let currVrm = null;
 const loader = new GLTFLoader();
-
-loader.register((parser) => {
-    return new VRMLoaderPlugin(parser);
-});
-
+loader.register(parser => new VRMLoaderPlugin(parser));
 loader.load(
-    MODEL_PATH,
-
-    (gltf) => {
-
+    MODEL_PATH, (gltf) => {
         // VRMオブジェクトを取得
         const vrm = gltf.userData.vrm;
 
@@ -108,7 +101,7 @@ loader.load(
         VRMUtils.rotateVRM0(vrm);
 
         // シーンに追加
-        currentVrm = vrm;
+        currVrm = vrm;
         scene.add(vrm.scene);
         vrmExpressionManager = new VrmExpressionManager(vrm, {
             neutral: "neutral",
@@ -125,14 +118,11 @@ loader.load(
         });
 
         status.textContent = "Model Loaded";
-
         console.log("VRM loaded:", vrm);
 
         // 表情一覧を取得
         const expressions = vrm.expressionManager.expressions;
-
         console.log("Available expressions:");
-
         for (const expression of expressions) {
             console.log(expression.expressionName);
         }
@@ -147,26 +137,17 @@ loader.load(
 
             document.getElementById("controls").appendChild(button);
         };
-    },
-
-    (progress) => {
+    }, (progress) => {
 
         if (progress.total > 0) {
-            const percent =
-                progress.loaded / progress.total * 100;
-
-            status.textContent =
-                `Loading: ${percent.toFixed(0)}%`;
+            const percent = progress.loaded / progress.total * 100;
+            status.textContent = `Loading: ${percent.toFixed(0)}%`;
         } else {
             status.textContent = "Loading model...";
         }
 
-    },
-
-    (error) => {
-
+    }, (error) => {
         console.error("VRM loading failed:", error);
-
         status.textContent = "Model Load Error";
     }
 );
@@ -180,8 +161,8 @@ function animate() {
     requestAnimationFrame(animate);
 
     const deltaTime = clock.getDelta();
-    if (currentVrm) {
-        currentVrm.update(deltaTime);
+    if (currVrm) {
+        currVrm.update(deltaTime);
 
         if (vrmBlinkController) {
             vrmBlinkController.update(deltaTime);

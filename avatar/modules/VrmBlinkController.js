@@ -11,6 +11,7 @@ export default class VrmBlinkController {
 
         this.vrm = vrm;
         this.manager = vrm.expressionManager;
+        this.enabled = true;
 
         // まばたき設定
         this.minInterval = options.minInterval ?? 2;
@@ -58,30 +59,19 @@ export default class VrmBlinkController {
         this.blinkTimer += deltaTime;
 
         // 0 → 1 → 0 の滑らかな開閉
-        const progress = Math.min(
-            this.blinkTimer / this.duration,
-            1
-        );
+        const progress = Math.min(this.blinkTimer / this.duration, 1);
 
         const blinkValue = Math.sin(Math.PI * progress);
 
-        this.manager.setValue(
-            this.expressionName,
-            blinkValue
-        );
+        this.manager.setValue(this.expressionName, blinkValue);
 
         // まばたき終了
         if (progress >= 1) {
-
             this.isBlinking = false;
             this.timer = 0;
-
             this.nextBlinkTime = this.getNextInterval();
 
-            this.manager.setValue(
-                this.expressionName,
-                0
-            );
+            this.manager.setValue(this.expressionName, 0);
         }
     }
 
