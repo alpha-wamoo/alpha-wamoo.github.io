@@ -10,6 +10,7 @@ import {
 
 
 // 基本設定
+const MODEL_PATH = "./models/sample.vrm";
 let blinkTimer = 0;
 let blinkDuration = 0;
 let nextBlinkTime = 2;
@@ -42,15 +43,8 @@ const renderer = new THREE.WebGLRenderer({
     antialias: true
 });
 
-renderer.setPixelRatio(
-    Math.min(window.devicePixelRatio, 2)
-);
-
-renderer.setSize(
-    container.clientWidth,
-    container.clientHeight
-);
-
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(container.clientWidth, container.clientHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 container.appendChild(renderer.domElement);
@@ -108,7 +102,7 @@ loader.register((parser) => {
 });
 
 loader.load(
-    "./models/sample.vrm",
+    MODEL_PATH,
 
     (gltf) => {
 
@@ -148,7 +142,8 @@ loader.load(
             const button = document.createElement("button");
             const exprName = vrmExpressionManager.getExpressionName(exprKey);
             button.textContent = exprName;
-            button.onClick = () => vrmExpressionManager.setExpression(exprKey);
+            button.id = `expression-${exprKey}`;
+            button.onclick = () => vrmExpressionManager.setExpression(exprKey);
 
             document.getElementById("controls").appendChild(button);
         };
@@ -236,30 +231,12 @@ window.addEventListener("resize", resize);
 
 
 // ボタン押下
-document.getElementById("reset-camera").addEventListener("click", () => {
+document.getElementById("reset-camera").onclick = () => {
     camera.position.set(0, 1.5, 5);
     controls.target.set(0, 1, 0);
 
     controls.update();
-});
-
-document.getElementById("expression-normal").addEventListener("click", () => {
-    if (!currentVrm) return;
-
-    currentVrm.expressionManager.setValue(
-        "happy",
-        0
-    );
-});
-
-document.getElementById("expression-happy").addEventListener("click", () => {
-    if (!currentVrm) return;
-
-    currentVrm.expressionManager.setValue(
-        "happy",
-        1
-    );
-});
+};
 
 class VrmExpressionManager {
     /**@type {{[key: string]: string}} */
@@ -286,14 +263,14 @@ class VrmExpressionManager {
     setExpression(key){
         if (!this.vrm) return;
 
-        const name = this.availableExpressions[key];
+        const name = this.getExpressionName(key);
         if (!name) return;
 
-        const expressions = Object.values(this.expressions);
-        for (const expression of expressions) {
+        const expressionNames = Object.values(this.availableExpressions);
+        for (const exprName of expressionNames) {
             this.manager.setValue(
-                expression,
-                expression === name ? 1 : 0
+                exprName,
+                exprName === name ? 1 : 0
             );
         }
     }
