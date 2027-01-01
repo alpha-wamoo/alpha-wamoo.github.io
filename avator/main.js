@@ -1,5 +1,13 @@
 import * as THREE from "three";
 
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+import {
+    VRMLoaderPlugin,
+    VRMUtils
+} from "@pixiv/three-vrm";
+
+
 // ==============================
 // 基本設定
 // ==============================
@@ -7,12 +15,15 @@ import * as THREE from "three";
 const container = document.getElementById("canvas-container");
 const status = document.getElementById("status");
 
-// Scene：3D空間
 const scene = new THREE.Scene();
 
 scene.background = new THREE.Color(0x10131c);
 
-// Camera：視点
+
+// ==============================
+// カメラ
+// ==============================
+
 const camera = new THREE.PerspectiveCamera(
     35,
     container.clientWidth / container.clientHeight,
@@ -21,11 +32,15 @@ const camera = new THREE.PerspectiveCamera(
 );
 
 camera.position.set(0, 1.5, 5);
+camera.lookAt(0, 1, 0);
 
-// Renderer：描画装置
+
+// ==============================
+// Renderer
+// ==============================
+
 const renderer = new THREE.WebGLRenderer({
-    antialias: true,
-    alpha: false
+    antialias: true
 });
 
 renderer.setPixelRatio(
@@ -65,60 +80,75 @@ scene.add(directionalLight);
 
 
 // ==============================
-// 仮キャラクター
+// VRMモデル読み込み
 // ==============================
 
-// キャラクター全体をまとめるGroup
-const character = new THREE.Group();
+let currentVrm = null;
 
-scene.add(character);
+const loader = new GLTFLoader();
 
-// 頭
-const headGeometry = new THREE.SphereGeometry(
-    0.45, 32, 32
-);
-
-const headMaterial = new THREE.MeshStandardMaterial({
-    color: 0xe8c5b5,
-    roughness: 0.8
+loader.register((parser) => {
+    return new VRMLoaderPlugin(parser);
 });
 
-const head = new THREE.Mesh(
-    headGeometry,
-    headMaterial
+loader.load(
+    "./models/sample.vrm",
+
+    (gltf) => {
+
+        // VRMオブジェクトを取得
+        const vrm = gltf.userData.vrm;
+
+        // VRM 0.x形式の向きを調整
+        VRMUtils.rotateVRM0(vrm);
+
+        // シーンに追加
+        currentVrm = vrm;
+        scene.add(vrm.scene);
+
+        status.textContent = "Model Loaded";
+
+        console.log("VRM loaded:", vrm);
+    },
+
+    (progress) => {
+
+        if (progress.total > 0) {
+            const percent =
+                progress.loaded / progress.total * 100;
+
+            status.textContent =
+                `Loading: ${percent.toFixed(0)}%`;
+        } else {
+            status.textContent = "Loading model...";
+        }
+
+    },
+
+    (error) => {
+
+        console.error("VRM loading failed:", error);
+
+        status.textContent = "Model Load Error";
+    }
 );
-
-head.position.y = 1.6;
-character.add(head);
-
-// 身体
-const bodyGeometry = new THREE.CapsuleGeometry(
-    0.35, 0.8, 8, 16
-);
-
-const bodyMaterial = new THREE.MeshStandardMaterial({
-    color: 0x7185b5,
-    roughness: 0.8
-});
-
-const body = new THREE.Mesh(
-    bodyGeometry,
-    bodyMaterial
-);
-
-body.position.y = 0.65;
-character.add(body);
 
 
 // ==============================
 // アニメーション
 // ==============================
 
+const clock = new THREE.Clock();
+
 function animate() {
+
     requestAnimationFrame(animate);
 
-    // 仮の動作：左右にゆっくり回転
-    character.rotation.y += 0.005;
+    const deltaTime = clock.getDelta();
+
+    if (currentVrm) {
+        currentVrm.update(deltaTime);
+    }
 
     renderer.render(scene, camera);
 }
@@ -131,6 +161,7 @@ animate();
 // ==============================
 
 function resize() {
+
     const width = container.clientWidth;
     const height = container.clientHeight;
 
@@ -154,5 +185,3 @@ document.getElementById("reset-camera")
         camera.lookAt(0, 1, 0);
 
     });
-
-status.textContent = "3D Ready";
