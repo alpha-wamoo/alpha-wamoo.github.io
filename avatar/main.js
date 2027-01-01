@@ -122,8 +122,8 @@ loader.load(
         vrmGazeController = new VrmGazeController(vrm, {
             minInterval: 1.5,
             maxInterval: 4.0,
-            horizontalRange: 15,
-            verticalRange: 8,
+            horizontalRange: 45,
+            verticalRange: 10,
             smoothness: 3.0
         });
 

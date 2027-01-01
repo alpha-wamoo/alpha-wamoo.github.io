@@ -1,6 +1,4 @@
-import {VRM} from "three";
-
-export class GazeController {
+export default class GazeController {
     /**
      * @constructor
      * @param {VRM} vrm 
@@ -38,8 +36,7 @@ export class GazeController {
     }
 
     getNextInterval() {
-        return this.minInterval +
-            Math.random() * (this.maxInterval - this.minInterval);
+        return this.minInterval + Math.random() * (this.maxInterval - this.minInterval);
     }
 
     chooseNewTarget() {
@@ -49,22 +46,17 @@ export class GazeController {
             this.targetYaw = 0;
             this.targetPitch = 0;
         } else {
-            this.targetYaw =
-                (Math.random() * 2 - 1) * this.horizontalRange;
-
-            this.targetPitch =
-                (Math.random() * 2 - 1) * this.verticalRange;
+            this.targetYaw = (Math.random() * 2 - 1) * this.horizontalRange;
+            this.targetPitch = (Math.random() * 2 - 1) * this.verticalRange;
         }
     }
 
     update(deltaTime) {
-
         if (!this.enabled || !this.lookAt) return;
 
         this.timer += deltaTime;
 
         if (this.timer >= this.nextChangeTime) {
-
             this.timer = 0;
             this.nextChangeTime = this.getNextInterval();
 
@@ -72,12 +64,8 @@ export class GazeController {
         }
 
         const factor = 1 - Math.exp(-this.smoothness * deltaTime);
-
-        this.currentYaw +=
-            (this.targetYaw - this.currentYaw) * factor;
-
-        this.currentPitch +=
-            (this.targetPitch - this.currentPitch) * factor;
+        this.currentYaw += (this.targetYaw - this.currentYaw) * factor;
+        this.currentPitch += (this.targetPitch - this.currentPitch) * factor;
 
         // VRMの視線目標を設定
         this.lookAt.yaw = this.currentYaw;
@@ -86,7 +74,6 @@ export class GazeController {
 
     setEnabled(enabled) {
         this.enabled = enabled;
-
         if (!enabled) {
             this.targetYaw = 0;
             this.targetPitch = 0;
