@@ -1,6 +1,7 @@
 import * as THREE from "three";
 
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 import {
     VRMLoaderPlugin,
@@ -55,6 +56,32 @@ renderer.setSize(
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 container.appendChild(renderer.domElement);
+
+// ==============================
+// カメラ操作
+// ==============================
+
+const controls = new OrbitControls(camera, renderer.domElement);
+
+// 注視点
+controls.target.set(0, 1, 0);
+
+// 滑らかな操作
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+
+// 回転速度
+controls.rotateSpeed = 0.7;
+
+// ズーム制限
+controls.minDistance = 1.5;
+controls.maxDistance = 8;
+
+// 上下方向の回転制限
+controls.minPolarAngle = 0.2;
+controls.maxPolarAngle = Math.PI * 0.85;
+
+controls.update();
 
 
 // ==============================
@@ -150,6 +177,8 @@ function animate() {
         currentVrm.update(deltaTime);
     }
 
+    controls.update();
+
     renderer.render(scene, camera);
 }
 
@@ -182,6 +211,7 @@ document.getElementById("reset-camera")
     .addEventListener("click", () => {
 
         camera.position.set(0, 1.5, 5);
-        camera.lookAt(0, 1, 0);
+        controls.target.set(0, 1, 0);
 
+        controls.update();
     });
