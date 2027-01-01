@@ -1,28 +1,23 @@
 import * as THREE from "three";
-
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-
 import {
     VRMLoaderPlugin,
     VRMUtils
 } from "@pixiv/three-vrm";
+import VrmExpressionManager from "./modules/VrmExpressionManager.js";
+import VrmBlinkController from "./modules/VrmBlinkController.js";
 
 
 // 基本設定
 const MODEL_PATH = "./models/sample.vrm";
-let blinkTimer = 0;
-let blinkDuration = 0;
-let nextBlinkTime = 2;
-let isBlinking = false;
 /**@type {VrmExpressionManager} */
 let vrmExpressionManager = null;
-
+/**@type {VrmBlinkController} */
+let vrmBlinkController = null;
 const container = document.getElementById("canvas-container");
 const status = document.getElementById("status");
-
 const scene = new THREE.Scene();
-
 scene.background = new THREE.Color(0x10131c);
 
 
@@ -123,6 +118,11 @@ loader.load(
             sad: "sad",
             surprised: "Surprised"
         });
+        vrmBlinkController = new VrmBlinkController(vrm, {
+            minInterval: 2,
+            maxInterval: 5,
+            duration: 0.15
+        });
 
         status.textContent = "Model Loaded";
 
@@ -180,30 +180,11 @@ function animate() {
     requestAnimationFrame(animate);
 
     const deltaTime = clock.getDelta();
-
     if (currentVrm) {
         currentVrm.update(deltaTime);
 
-        blinkTimer += deltaTime;
-        if (!isBlinking && blinkTimer >= nextBlinkTime) {
-            isBlinking = true;
-            blinkDuration = 0;
-        }
-
-        if (isBlinking) {
-            blinkDuration += deltaTime;
-
-            // まばたきの開閉
-            const blinkValue = Math.sin(Math.PI * blinkDuration / 0.15);
-            currentVrm.expressionManager.setValue("blink", blinkValue);
-
-            if (blinkDuration >= 0.15) {
-                isBlinking = false;
-                blinkTimer = 0;
-                nextBlinkTime = 2 + Math.random() * 3;
-
-                currentVrm.expressionManager.setValue("blink", 0);
-            }
+        if (vrmBlinkController) {
+            vrmBlinkController.update(deltaTime);
         }
     }
 
@@ -237,67 +218,3 @@ document.getElementById("reset-camera").onclick = () => {
 
     controls.update();
 };
-
-class VrmExpressionManager {
-    /**@type {{[key: string]: string}} */
-    availableExpressions = {};
-    vrm;
-    manager;
-
-    /**
-     * @constructor
-     * @param {THREE.VRM} vrm 
-     * @param {{[key: string]: string}} availableExpressions 
-     */
-    constructor(vrm, availableExpressions){
-        this.vrm = vrm;
-        this.manager = vrm.expressionManager;
-        this.availableExpressions = availableExpressions;
-    }
-
-    /**
-     * 
-     * @param {string} key 
-     * @returns {undefined}
-     */
-    setExpression(key){
-        if (!this.vrm) return;
-
-        const name = this.getExpressionName(key);
-        if (!name) return;
-
-        const expressionNames = Object.values(this.availableExpressions);
-        for (const exprName of expressionNames) {
-            this.manager.setValue(
-                exprName,
-                exprName === name ? 1 : 0
-            );
-        }
-    }
-
-    /**
-     * @returns {string[]}
-     */
-    getAvailableExpressionNames(){
-        return Object.values(this.availableExpressions);
-    }
-
-    /**
-     * @returns {string[]}
-     */
-    getAvailableExpressionKeys(){
-        return Object.keys(this.availableExpressions);
-    }
-
-    /**
-     * @param {string} key 
-     * @returns {string|null}
-     */
-    getExpressionName(key){
-        if (!this.vrm) return null;
-        const exprName = this.availableExpressions[key];
-        if (!exprName) return null;
-
-        return exprName;
-    }
-}
