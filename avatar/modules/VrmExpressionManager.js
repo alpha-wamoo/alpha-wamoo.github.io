@@ -6,7 +6,7 @@ export default class VrmExpressionManager {
 
     /**
      * @constructor
-     * @param {THREE.VRM} vrm 
+     * @param {import("@pixiv/three-vrm").VRM} vrm 
      * @param {{[key: string]: string}} availableExpressions 
      */
     constructor(vrm, availableExpressions){

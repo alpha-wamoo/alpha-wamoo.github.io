@@ -1,13 +1,15 @@
+import * as THREE from "three";
+
 export default class GazeController {
     /**
      * @constructor
-     * @param {VRM} vrm 
+     * @param {import("@pixiv/three-vrm").VRM} vrm 
      * @param {Object} [options]
-     * @param {number} [options.minInterval=1.5] - 視線移動の最小間隔（秒）
-     * @param {number} [options.maxInterval=4.0] - 視線移動の最大間隔（秒）
-     * @param {number} [options.horizontalRange=15] - 水平方向の視線移動範囲（度）
-     * @param {number} [options.verticalRange=8] - 垂直方向の視線移動範囲（度）
-     * @param {number} [options.smoothness=3.0] - 視線移動の滑らかさ
+     * @param {number} [options.minInterval=1.5] 最小の注視点変更間隔（秒）
+     * @param {number} [options.maxInterval=4.0] 最大の注視点変更間隔（秒）
+     * @param {number} [options.horizontalRange=1.5] 水平方向の注視点範囲（ワールド座標系）
+     * @param {number} [options.verticalRange=0.8] 垂直方向の注視点範囲（ワールド座標系）
+     * @param {number} [options.smoothness=3.0] 注視点の追従速度 
      */
     constructor(vrm, options = {}) {
 
@@ -18,21 +20,30 @@ export default class GazeController {
         this.minInterval = options.minInterval ?? 1.5;
         this.maxInterval = options.maxInterval ?? 4.0;
 
-        // 視線の移動範囲（度）
-        this.horizontalRange = options.horizontalRange ?? 15;
-        this.verticalRange = options.verticalRange ?? 8;
+        this.horizontalRange = options.horizontalRange ?? 1.5;
+        this.verticalRange = options.verticalRange ?? 0.8;
 
-        // 視線移動の滑らかさ
         this.smoothness = options.smoothness ?? 3.0;
 
         this.timer = 0;
         this.nextChangeTime = this.getNextInterval();
 
-        this.currentYaw = 0;
-        this.currentPitch = 0;
+        this.currentX = 0;
+        this.currentY = 0;
 
-        this.targetYaw = 0;
-        this.targetPitch = 0;
+        this.targetX = 0;
+        this.targetY = 0;
+
+        // 視線の目標オブジェクト
+        this.target = new THREE.Object3D();
+
+        // VRMの頭付近を基準に配置
+        this.target.position.set(0, 1.5, 5);
+
+        // VRMに視線目標を登録
+        if (this.lookAt) {
+            this.lookAt.target = this.target;
+        }
     }
 
     getNextInterval() {
@@ -40,14 +51,12 @@ export default class GazeController {
     }
 
     chooseNewTarget() {
-
-        // ときどき正面を見る
         if (Math.random() < 0.3) {
-            this.targetYaw = 0;
-            this.targetPitch = 0;
+            this.targetX = 0;
+            this.targetY = 0;
         } else {
-            this.targetYaw = (Math.random() * 2 - 1) * this.horizontalRange;
-            this.targetPitch = (Math.random() * 2 - 1) * this.verticalRange;
+            this.targetX = (Math.random() * 2 - 1) * this.horizontalRange;
+            this.targetY = (Math.random() * 2 - 1) * this.verticalRange;
         }
     }
 
@@ -59,24 +68,25 @@ export default class GazeController {
         if (this.timer >= this.nextChangeTime) {
             this.timer = 0;
             this.nextChangeTime = this.getNextInterval();
-
             this.chooseNewTarget();
         }
 
         const factor = 1 - Math.exp(-this.smoothness * deltaTime);
-        this.currentYaw += (this.targetYaw - this.currentYaw) * factor;
-        this.currentPitch += (this.targetPitch - this.currentPitch) * factor;
+        this.currentX += (this.targetX - this.currentX) * factor;
+        this.currentY += (this.targetY - this.currentY) * factor;
 
-        // VRMの視線目標を設定
-        this.lookAt.yaw = this.currentYaw;
-        this.lookAt.pitch = this.currentPitch;
+        this.target.position.set(
+            this.currentX,
+            1.5 + this.currentY,
+            5
+        );
     }
 
     setEnabled(enabled) {
         this.enabled = enabled;
         if (!enabled) {
-            this.targetYaw = 0;
-            this.targetPitch = 0;
+            this.targetX = 0;
+            this.targetY = 0;
         }
     }
 }

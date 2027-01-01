@@ -122,8 +122,8 @@ loader.load(
         vrmGazeController = new VrmGazeController(vrm, {
             minInterval: 1.5,
             maxInterval: 4.0,
-            horizontalRange: 45,
-            verticalRange: 10,
+            horizontalRange: 3,
+            verticalRange: 1,
             smoothness: 3.0
         });
 
@@ -176,6 +176,9 @@ function animate() {
 
         if (vrmBlinkController) {
             vrmBlinkController.update(deltaTime);
+        }
+        if (vrmGazeController) {
+            vrmGazeController.update(deltaTime);
         }
     }
 
