@@ -7,6 +7,7 @@ import {
 } from "@pixiv/three-vrm";
 import VrmExpressionManager from "./modules/VrmExpressionManager.js";
 import VrmBlinkController from "./modules/VrmBlinkController.js";
+import VrmGazeController from "./modules/VrmGazeController.js";
 
 
 // 基本設定
@@ -15,6 +16,8 @@ const MODEL_PATH = "./models/sample.vrm";
 let vrmExpressionManager = null;
 /**@type {VrmBlinkController} */
 let vrmBlinkController = null;
+/**@type {VrmGazeController} */
+let vrmGazeController = null;
 const container = document.getElementById("canvas-container");
 const status = document.getElementById("status");
 const scene = new THREE.Scene();
@@ -115,6 +118,13 @@ loader.load(
             minInterval: 2,
             maxInterval: 5,
             duration: 0.2
+        });
+        vrmGazeController = new VrmGazeController(vrm, {
+            minInterval: 1.5,
+            maxInterval: 4.0,
+            horizontalRange: 15,
+            verticalRange: 8,
+            smoothness: 3.0
         });
 
         status.textContent = "Model Loaded";
