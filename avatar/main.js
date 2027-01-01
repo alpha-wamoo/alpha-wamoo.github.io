@@ -142,6 +142,16 @@ loader.load(
         for (const expression of expressions) {
             console.log(expression.expressionName);
         }
+
+        // 表情ボタンを生成
+        for(const exprKey of vrmExpressionManager.getAvailableExpressionKeys()){
+            const button = document.createElement("button");
+            const exprName = vrmExpressionManager.getExpressionName(exprKey);
+            button.textContent = exprName;
+            button.onClick = () => vrmExpressionManager.setExpression(exprKey);
+
+            document.getElementById("controls").appendChild(button);
+        };
     },
 
     (progress) => {
@@ -249,15 +259,6 @@ document.getElementById("expression-happy").addEventListener("click", () => {
         "happy",
         1
     );
-});
-
-vrmExpressionManager.getAvailableExpressionKeys().forEach(exprKey => {
-    const button = document.createElement("button");
-    const exprName = vrmExpressionManager.getExpressionName(exprKey);
-    button.textContent = exprName;
-    button.onClick = () => vrmExpressionManager.setExpression(exprKey);
-
-    document.getElementById("controls").appendChild(button);
 });
 
 class VrmExpressionManager {
