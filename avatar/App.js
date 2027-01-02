@@ -9,9 +9,11 @@ export default class App {
         this.container = document.getElementById("canvas-container");
         this.status = document.getElementById("status");
         this.controls = document.getElementById("controls");
-        this.errorContainer = document.getElementById("error-container");
-        this.errorTitle = document.getElementById("error-title");
-        this.errorDetails = document.getElementById("error-details");
+        this.errorManager = new ErrorManager(
+            document.getElementById("error-container"),
+            document.getElementById("error-title"),
+            document.getElementById("error-details")
+        );
 
         if (!this.container) throw new Error("canvas-container not found");
 
@@ -128,9 +130,8 @@ export default class App {
             console.log("VRM loaded:", vrm);
 
         } catch (error) {
-            console.error("VRM loading failed:", error);
             this.status.textContent = "Model Load Error";
-            this.errorManager.show(error);
+            this.errorManager.show(error, "VRM Loading Failed");
         }
     }
 
@@ -252,37 +253,4 @@ export default class App {
         this.renderer?.dispose();
     }
 
-    /**
-     * エラー表示
-     * @param {string} title 
-     * @param {Error} error 
-     */
-    showError(title, error) {
-        const container = document.getElementById("error-container");
-        const titleElement = document.getElementById("error-title");
-        const detailsElement = document.getElementById("error-details");
-
-        // エラー情報を文字列化
-        let details = "";
-
-        if (error instanceof Error) {
-            details = `${error.name}: ${error.message}`;
-
-            if (error.stack) {
-                details += `\n\n${error.stack}`;
-            }
-
-            if (error.cause) {
-                details += `\n\nCaused by:\n${error.cause}`;
-            }
-        } else {
-            details = String(error);
-        }
-
-        titleElement.textContent = title;
-        detailsElement.textContent = details;
-
-        container.hidden = false;
-        console.error(title, error);
-    }
 }
