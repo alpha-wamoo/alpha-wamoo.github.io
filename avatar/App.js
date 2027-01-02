@@ -116,15 +116,11 @@ export default class App {
         ?.addEventListener("click", this.resetCameraHandler);
     }
 
-<<<<<<< HEAD
-    /** VRM読み込み */
+    /**
+     * VRMの読み込みから初期モーションの設定までを管理する
+     * @param {string} path VRMファイルのパス
+     */
     async loadVrm(path = MODEL_PATH_DEFAULT) {
-        const vrmLoader = new Vrm.Loader();
-
-=======
-    // VRM読み込み処理全体の進行を管理
-    async loadVrm(path = MODEL_PATH) {
->>>>>>> 87b5ddfadb4ca8c0206ef23c689039f4b8643611
         try {
             const vrm = await this.loadVrmModel(path);
 
@@ -132,21 +128,7 @@ export default class App {
             this.initVrmControllers(vrm);
             this.createExpressionButtons();
 
-<<<<<<< HEAD
-            // デフォルトの待機モーションを読み込み、ループ再生する
-            try {
-                await this.animationManager.load("./animations/idle/idle.glb");
-                this.currVrm.humanoid.autoUpdateHumanBones = false;
-                this.animationManager.play("Idle", {
-                    loop: true,
-                    fadeDuration: 0.5
-                });
-            } catch (error) {
-                this.errorManager.show(error, "Default Animation Loading Failed");
-            }
-=======
             await this.loadDefaultAnimation();
->>>>>>> 87b5ddfadb4ca8c0206ef23c689039f4b8643611
 
             if (this.status) this.status.textContent = "Model Loaded";
 
@@ -157,13 +139,8 @@ export default class App {
         }
     }
 
-<<<<<<< HEAD
-    /** VRMコントローラー初期化 */
-=======
     /**
-     * VRMモデルを読み込み、アプリケーションのシーンに登録する
-     * @param {string} path VRMファイルのパス
-     * @returns {Promise<import("@pixiv/three-vrm").VRM>}
+     * VRMコントローラーを初期化する
      */
     async loadVrmModel(path) {
         const vrmLoader = new Vrm.Loader();
@@ -212,8 +189,7 @@ export default class App {
         }
     }
 
-    // VRMコントローラー初期化
->>>>>>> 87b5ddfadb4ca8c0206ef23c689039f4b8643611
+    /** VRMコントローラー初期化 */
     initVrmControllers(vrm) {
         this.vrmExpressionManager = new Vrm.ExpressionManager(vrm, {
             neutral: "neutral",
