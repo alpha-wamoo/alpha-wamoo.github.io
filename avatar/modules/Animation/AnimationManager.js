@@ -72,6 +72,7 @@ export default class AnimationManager {
             }
 
             for (const { clip, name } of namedClips) {
+                this.bindClipTracks(clip, path);
                 clip.name = name;
                 this.clips.set(name, clip);
             }
@@ -86,6 +87,56 @@ export default class AnimationManager {
                 `Failed to load animation: ${path}`,
                 { code: "ANIMATION_LOAD_FAILED", cause: error, path }
             );
+        }
+    }
+
+    /**
+     * GLBのボーン名ベースのトラックをVRM内の実ノードUUIDへ結び付ける
+     *
+     * Three.jsのAnimationMixerが名前の重複や名前解決に左右されず、
+     * 読み込み対象のVRM内にあるノードを直接参照できるようにする。
+     *
+     * @param {import("three").AnimationClip} clip
+     * @param {string} path 読み込んだGLBのパス
+     */
+    bindClipTracks(clip, path) {
+        for (const track of clip.tracks) {
+            const separatorIndex = track.name.lastIndexOf(".");
+
+            if (separatorIndex <= 0) {
+                throw new AnimationError(
+                    `Invalid animation track target: ${track.name}`,
+                    { code: "ANIMATION_TRACK_INVALID", path }
+                );
+            }
+
+            const nodeName = track.name.slice(0, separatorIndex);
+            const propertyPath = track.name.slice(separatorIndex);
+            let targetNode = null;
+            let matchCount = 0;
+
+            this.vrm.scene.traverse((node) => {
+                if (node.name !== nodeName) return;
+
+                targetNode = node;
+                matchCount++;
+            });
+
+            if (matchCount !== 1) {
+                throw new AnimationError(
+                    matchCount === 0
+                        ? `Animation target node not found: ${nodeName}`
+                        : `Animation target node name is ambiguous: ${nodeName}`,
+                    {
+                        code: matchCount === 0
+                            ? "ANIMATION_TARGET_NOT_FOUND"
+                            : "ANIMATION_TARGET_AMBIGUOUS",
+                        path
+                    }
+                );
+            }
+
+            track.name = `${targetNode.uuid}${propertyPath}`;
         }
     }
 
