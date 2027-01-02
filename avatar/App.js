@@ -60,6 +60,7 @@ export default class App {
                 throw new ElementNotFoundError("canvas-container");
             }
 
+            this.createReloadButton();
             this.initScene();
             this.initRenderer();
             this.initCamera();
@@ -73,6 +74,25 @@ export default class App {
             this.status && (this.status.textContent = "Initialization Error");
             this.errorManager.show(error, "Application Initialization Failed");
         }
+    }
+
+    /**
+     * アプリケーションの再読み込みボタンを生成する
+     */
+    createReloadButton() {
+        this.uiManager.placeButton({
+            id: "reload-app",
+            label: "再読み込み",
+            variant: "system",
+            onClick: () => this.reload()
+        });
+    }
+
+    /**
+     * 現在のページを再読み込みする
+     */
+    reload() {
+        window.location.reload();
     }
 
     /** シーン初期化 */
