@@ -15,7 +15,7 @@ export default class UIManager {
      * @param {string} options.id ボタンのHTML id
      * @param {string} options.label ボタンに表示するテキスト
      * @param {(event: MouseEvent) => void} options.onClick クリック時の処理
-     * @param {"expression" | "animation"} [options.variant="expression"] ボタンの表示スタイル
+     * @param {"expression" | "animation" | "system"} [options.variant="expression"] ボタンの表示スタイル
      * @returns {HTMLButtonElement | null} 配置したボタン。コンテナがない場合はnull
      */
     placeButton({
