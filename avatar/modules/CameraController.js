@@ -16,17 +16,14 @@ export default class CameraController {
                 100
             );
 
-            // 初期位置
-            this.camera.position.set(0, 1.5, 5);
-            this.camera.lookAt(0, 1, 0);
-
             // OrbitControls
             this.controls = new OrbitControls(
                 this.camera,
                 rendererElement
             );
 
-            this.controls.target.set(0, 1, 0);
+            // 画面の向きに合わせた初期構図を設定
+            this.#setInitialView();
 
             // 滑らかな操作
             this.controls.enableDamping = true;
@@ -50,12 +47,34 @@ export default class CameraController {
     }
 
     /**
+     * 画面の向きに応じた初期カメラ位置と注視点を設定する
+     * 横画面では肩から上、縦画面では上半身が収まる距離に調整する
+     * @private
+     */
+    #setInitialView() {
+        const isLandscape = this.camera.aspect > 1;
+        const distance = isLandscape ? 2.5 : 3.2;
+        const targetY = isLandscape ? 1.45 : 1.2;
+
+        this.camera.position.set(0, targetY + distance * 0.1, distance);
+        this.controls.target.set(0, targetY, 0);
+        this.controls.update();
+    }
+
+    /**
      * カメラのアスペクト比を更新
      */
     resize(width, height) {
         try {
+            const wasLandscape = this.camera.aspect > 1;
+
             this.camera.aspect = width / height;
             this.camera.updateProjectionMatrix();
+
+            // 縦横が切り替わった場合は、その画面向けの初期構図にする
+            if (wasLandscape !== (this.camera.aspect > 1)) {
+                this.#setInitialView();
+            }
         } catch (error) {
             throw new CameraError("Failed to resize camera", error);
         }
@@ -66,9 +85,7 @@ export default class CameraController {
      */
     reset() {
         try {
-            this.camera.position.set(0, 1.5, 5);
-            this.controls.target.set(0, 1, 0);
-            this.controls.update();
+            this.#setInitialView();
         } catch (error) {
             throw new CameraError("Failed to reset camera", error);
         }
