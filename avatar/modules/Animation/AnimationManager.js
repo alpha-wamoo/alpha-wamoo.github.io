@@ -54,24 +54,29 @@ export default class AnimationManager {
                 );
             }
 
-            const loadedNames = [];
+            const namedClips = animations.map((clip, index) => ({
+                clip,
+                name: clip.name?.trim() || `Animation_${this.clips.size + index + 1}`
+            }));
+            const namesInFile = new Set();
 
-            for (const clip of animations) {
-                const name = clip.name?.trim() || `Animation_${this.clips.size + 1}`;
-
-                if (this.clips.has(name)) {
+            for (const { name } of namedClips) {
+                if (this.clips.has(name) || namesInFile.has(name)) {
                     throw new AnimationError(
                         `An animation named "${name}" is already loaded`,
                         { code: "ANIMATION_DUPLICATE", path }
                     );
                 }
 
-                clip.name = name;
-                this.clips.set(name, clip);
-                loadedNames.push(name);
+                namesInFile.add(name);
             }
 
-            return loadedNames;
+            for (const { clip, name } of namedClips) {
+                clip.name = name;
+                this.clips.set(name, clip);
+            }
+
+            return namedClips.map(({ name }) => name);
         } catch (error) {
             if (error instanceof AnimationError) {
                 throw error;
@@ -115,6 +120,7 @@ export default class AnimationManager {
         try {
             const previousAction = this.currentAction;
             const action = this.mixer.clipAction(clip);
+            this.fadingActions.delete(action);
 
             if (previousAction && previousAction !== action) {
                 this.fadeOutAction(previousAction, fadeDuration);
