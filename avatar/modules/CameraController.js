@@ -53,7 +53,7 @@ export default class CameraController {
      */
     #setInitialView() {
         const isLandscape = this.camera.aspect > 1;
-        const distance = isLandscape ? 2.5 : 3.2;
+        const distance = isLandscape ? 1.8 : 3.2;
         const targetY = isLandscape ? 1.45 : 1.2;
 
         this.camera.position.set(0, targetY + distance * 0.1, distance);
