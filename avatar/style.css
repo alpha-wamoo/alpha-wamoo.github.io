@@ -144,6 +144,10 @@ button.button--animation {
     background: #4b405e;
 }
 
+button.button--system {
+    background: #66503a;
+}
+
 button:disabled {
     opacity: 0.55;
 }
