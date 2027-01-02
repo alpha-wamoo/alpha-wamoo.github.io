@@ -11,7 +11,7 @@ import VrmGazeController from "./modules/VrmGazeController.js";
 
 
 // 基本設定
-const MODEL_PATH = "./models/sample.vrm";
+const MODEL_PATH = "./models/sample_optimized.vrm";
 /**@type {VrmExpressionManager} */
 let vrmExpressionManager = null;
 /**@type {VrmBlinkController} */
