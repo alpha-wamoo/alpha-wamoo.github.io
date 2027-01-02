@@ -1,0 +1,41 @@
+
+name: Optimize VRM
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'avatar/models/**/*.vrm'
+
+permissions:
+  contents: write
+
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install image processing library
+        run: npm install --no-save --no-package-lock sharp
+
+      - name: Optimize VRM files
+        run: node scripts/optimize-vrm.mjs
+
+      - name: Commit optimized files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add avatar/models/
+          if ! git diff --cached --quiet; then
+            git commit -m "Optimize VRM textures"
+            git push
+          fi
