@@ -99,11 +99,15 @@ def main():
     armature.animation_data.action = action
     base_hip_location = hips.location.copy()
 
+    # Blender armatures are Z-up; convert the armature-space vertical axis
+    # into the hips bone's local location coordinates before keyframing.
+    vertical_local = hips.bone.matrix_local.to_3x3().inverted() @ Vector((0, 0, 1))
+
     for index, seconds in enumerate(TIMES):
         frame = 1 + round(seconds * FPS)
         scene.frame_set(frame)
 
-        hips.location = base_hip_location + Vector((0, HIP_OFFSETS[index], 0))
+        hips.location = base_hip_location + vertical_local * HIP_OFFSETS[index]
         hips.keyframe_insert(data_path="location", frame=frame, group=hips.name)
 
         set_rotation_key(chest, frame, (1, 0, 0), TORSO_ANGLES[index])
