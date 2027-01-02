@@ -232,11 +232,16 @@ export default class App {
             this.vrmGazeController?.update(deltaTime);
         }
 
-        this.cameraController.update();
-        this.renderer.render(
-            this.scene,
-            this.cameraController.instance
-        );
+        try {
+            this.cameraController.update();
+            this.renderer.render(
+                this.scene,
+                this.cameraController.instance
+            );
+        } catch (error) {
+            this.stop();
+            this.errorManager.show(error, "Runtime Error");
+        }
     }
 
     // 画面サイズ変更
@@ -244,13 +249,21 @@ export default class App {
         const width = this.container.clientWidth;
         const height = this.container.clientHeight;
 
-        this.cameraController.resize(width, height);
-        this.renderer.resize(width, height);
+        try {
+            this.cameraController.resize(width, height);
+            this.renderer.resize(width, height);
+        } catch (error) {
+            this.errorManager.show(error, "Resize Error");
+        }
     }
 
     // カメラリセット
     resetCamera() {
-        this.cameraController.reset();
+        try {
+            this.cameraController.reset();
+        } catch (error) {
+            this.errorManager.show(error, "Camera Reset Error");
+        }
     }
 
     // アプリケーション終了処理
