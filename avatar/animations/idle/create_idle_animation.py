@@ -54,8 +54,9 @@ def pose_upper_arm_down(armature, bone_name):
     pose_bone = armature.pose.bones[bone_name]
     bpy.context.view_layer.update()
 
-    armature_x = armature.matrix_world.to_3x3() @ Vector((1.0, 0.0, 0.0))
-    armature_z = armature.matrix_world.to_3x3() @ Vector((0.0, 0.0, 1.0))
+    # PoseBone.head/tail are expressed in armature space, so use armature-local axes.
+    armature_x = Vector((1.0, 0.0, 0.0))
+    armature_z = Vector((0.0, 0.0, 1.0))
     side = 1.0 if bone_name.startswith("J_Bip_L_") else -1.0
 
     target_direction = (
