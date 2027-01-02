@@ -141,6 +141,17 @@ export default class App {
             this.initVrmControllers(vrm);
             this.createExpressionButtons();
 
+            // デフォルトの待機モーションを読み込み、ループ再生する
+            try {
+                await this.animationManager.load("./animations/idle/idle.glb");
+                this.animationManager.play("Idle", {
+                    loop: true,
+                    fadeDuration: 0.5
+                });
+            } catch (error) {
+                this.errorManager.show(error, "Default Animation Loading Failed");
+            }
+
             if (this.status) this.status.textContent = "Model Loaded";
 
             console.log("VRM loaded:", vrm);
