@@ -116,3 +116,19 @@ button {
 
     font-size: 14px;
 }
+
+button.button--camera {
+    background: #35415c;
+}
+
+button.button--expression {
+    background: #3b5660;
+}
+
+button.button--animation {
+    background: #4b405e;
+}
+
+button:disabled {
+    opacity: 0.55;
+}
