@@ -116,49 +116,75 @@ export default class App {
         ?.addEventListener("click", this.resetCameraHandler);
     }
 
-    // VRM読み込み
+    // VRM読み込み処理全体の進行を管理
     async loadVrm(path = MODEL_PATH) {
-        const vrmLoader = new Vrm.Loader();
-
         try {
-            const vrm = await vrmLoader.load(path, (progress) => {
-                if (progress.total > 0) {
-                    const percent =
-                        progress.loaded / progress.total * 100;
+            const vrm = await this.loadVrmModel(path);
 
-                    if (this.status) {
-                        this.status.textContent =
-                            `Loading: ${percent.toFixed(0)}%`;
-                    }
-                } else if (this.status) {
-                    this.status.textContent = "Loading model...";
-                }
-            });
-
-            this.currVrm = vrm;
-            this.scene.add(vrm.scene);
-
+            this.configureVrm(vrm);
             this.initVrmControllers(vrm);
             this.createExpressionButtons();
 
-            // デフォルトの待機モーションを読み込み、ループ再生する
-            try {
-                await this.animationManager.load("./animations/idle/idle.glb");
-                this.animationManager.play("Idle", {
-                    loop: true,
-                    fadeDuration: 0.5
-                });
-            } catch (error) {
-                this.errorManager.show(error, "Default Animation Loading Failed");
-            }
+            await this.loadDefaultAnimation();
 
             if (this.status) this.status.textContent = "Model Loaded";
 
             console.log("VRM loaded:", vrm);
-
         } catch (error) {
             if (this.status) this.status.textContent = "Model Load Error";
             this.errorManager.show(error, "VRM Loading Failed");
+        }
+    }
+
+    /**
+     * VRMモデルを読み込み、アプリケーションのシーンに登録する
+     * @param {string} path VRMファイルのパス
+     * @returns {Promise<import("@pixiv/three-vrm").VRM>}
+     */
+    async loadVrmModel(path) {
+        const vrmLoader = new Vrm.Loader();
+
+        const vrm = await vrmLoader.load(path, (progress) => {
+            if (progress.total > 0) {
+                const percent =
+                    progress.loaded / progress.total * 100;
+
+                if (this.status) {
+                    this.status.textContent =
+                        `Loading: ${percent.toFixed(0)}%`;
+                }
+            } else if (this.status) {
+                this.status.textContent = "Loading model...";
+            }
+        });
+
+        this.currVrm = vrm;
+        this.scene.add(vrm.scene);
+
+        return vrm;
+    }
+
+    /**
+     * VRMモデル全体のボーン更新方針を設定する
+     * @param {import("@pixiv/three-vrm").VRM} vrm
+     */
+    configureVrm(vrm) {
+        vrm.humanoid.autoUpdateHumanBones = false;
+    }
+
+    /**
+     * デフォルトの待機モーションを読み込み、ループ再生する
+     */
+    async loadDefaultAnimation() {
+        try {
+            await this.animationManager.load("./animations/idle/idle.glb");
+
+            this.animationManager.play("Idle", {
+                loop: true,
+                fadeDuration: 0.5
+            });
+        } catch (error) {
+            this.errorManager.show(error, "Default Animation Loading Failed");
         }
     }
 
