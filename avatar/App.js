@@ -3,7 +3,8 @@ import {
     Vrm,
     Renderer,
     CameraController,
-    ErrorManager
+    ErrorManager,
+    UIManager
 } from "./modules/index.js";
 import {
     AnimationManager,
@@ -17,7 +18,9 @@ export default class App {
     constructor() {
         this.container = document.getElementById("canvas-container");
         this.status = document.getElementById("status");
-        this.controls = document.getElementById("controls");
+        this.uiManager = new UIManager(
+            document.getElementById("controls")
+        );
         this.errorManager = new ErrorManager(
             document.getElementById("error-container"),
             document.getElementById("error-title"),
@@ -232,23 +235,18 @@ export default class App {
 
     /** 表情ボタン生成 */
     createExpressionButtons() {
-        if (!this.controls) return;
-
         for (const exprKey of
             this.vrmExpressionManager.getAvailableExpressionKeys()) {
-
-            const button = document.createElement("button");
             const exprName =
                 this.vrmExpressionManager.getExpressionName(exprKey);
 
-            button.textContent = exprName;
-            button.id = `expression-${exprKey}`;
-
-            button.addEventListener("click", () => {
-                this.vrmExpressionManager.setExpression(exprKey);
+            this.uiManager.placeButton({
+                id: `expression-${exprKey}`,
+                label: exprName,
+                onClick: () => {
+                    this.vrmExpressionManager.setExpression(exprKey);
+                }
             });
-
-            this.controls.appendChild(button);
         }
     }
 
@@ -256,8 +254,6 @@ export default class App {
      * 待機モーション以外のアニメーションボタンを生成する
      */
     createAnimationButtons() {
-        if (!this.controls) return;
-
         const animationLabels = {
             [Animations.JUMP]: "ジャンプ"
         };
@@ -265,37 +261,36 @@ export default class App {
         for (const [key, animation] of Object.entries(Animations)) {
             if (animation === Animations.IDLE) continue;
 
-            const button = document.createElement("button");
-            button.textContent = animationLabels[animation] ?? key;
-            button.id = `animation-${animation}`;
+            this.uiManager.placeButton({
+                id: `animation-${animation}`,
+                label: animationLabels[animation] ?? key,
+                onClick: async event => {
+                    const button = event.currentTarget;
+                    button.disabled = true;
 
-            button.addEventListener("click", async () => {
-                button.disabled = true;
+                    try {
+                        if (!this.animationManager
+                            .getAvailableAnimations()
+                            .includes(animation)) {
+                            await this.animationManager.load(animation);
+                        }
 
-                try {
-                    if (!this.animationManager
-                        .getAvailableAnimations()
-                        .includes(animation)) {
-                        await this.animationManager.load(animation);
+                        this.oneShotAnimationAction =
+                            this.animationManager.play(animation, {
+                                loop: false,
+                                fadeDuration: 0.15,
+                                clampWhenFinished: true
+                            });
+                    } catch (error) {
+                        this.errorManager.show(
+                            error,
+                            "Animation Playback Failed"
+                        );
+                    } finally {
+                        button.disabled = false;
                     }
-
-                    this.oneShotAnimationAction =
-                        this.animationManager.play(animation, {
-                            loop: false,
-                            fadeDuration: 0.15,
-                            clampWhenFinished: true
-                        });
-                } catch (error) {
-                    this.errorManager.show(
-                        error,
-                        "Animation Playback Failed"
-                    );
-                } finally {
-                    button.disabled = false;
                 }
             });
-
-            this.controls.appendChild(button);
         }
     }
 
