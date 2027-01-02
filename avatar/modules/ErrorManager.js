@@ -1,10 +1,10 @@
 export default class ErrorManager {
 
     /**
-     * @private @constructor
-     * @param {*} container 
-     * @param {*} titleElement 
-     * @param {*} detailsElement 
+     * @constructor
+     * @param {HTMLElement} container
+     * @param {HTMLElement} titleElement
+     * @param {HTMLElement} detailsElement
      */
     constructor(container, titleElement, detailsElement) {
         this.container = container;
@@ -13,24 +13,25 @@ export default class ErrorManager {
     }
 
     /**
-     * - エラー表示
-     * @public @method
-     * @param {Error} error 
+     * エラーを画面に表示
+     * @param {*} error
+     * @param {string} [title]
+     * @returns {void}
      */
-    show(error) {
+    show(error, title = null) {
+        const errorTitle = title ||
+            (error instanceof Error ? error.name : "Error");
         const details = this.formatError(error);
 
-        this.titleElement.textContent = error.name || "Error";
+        this.titleElement.textContent = errorTitle;
         this.detailsElement.textContent = details;
-
         this.container.hidden = false;
 
-        console.error(error.name, error);
+        console.error(errorTitle, error);
     }
 
     /**
-     * - エラー表示をクリア
-     * @public @method
+     * エラー表示をクリア
      * @returns {void}
      */
     clear() {
@@ -40,20 +41,21 @@ export default class ErrorManager {
     }
 
     /**
-     * - エラー情報を文字列化
-     * @public @method
-     * @param {*} error 
+     * エラー情報を文字列化
+     * @param {*} error
      * @returns {string}
      */
     formatError(error) {
         if (!(error instanceof Error)) return String(error);
 
         let details = `${error.name}: ${error.message}`;
+
         if (error.stack) {
-            details += `\n\n${error.stack}`;
+            details += `\\n\\n${error.stack}`;
         }
+
         if (error.cause) {
-            details += `\n\nCaused by:\n${this.formatError(error.cause)}`;
+            details += `\\n\\nCaused by:\\n${this.formatError(error.cause)}`;
         }
 
         return details;
