@@ -140,7 +140,9 @@ export default class App {
     }
 
     /**
-     * VRMコントローラーを初期化する
+     * VRMモデルを読み込み、アプリケーションのシーンに登録する
+     * @param {string} path VRMファイルのパス
+     * @returns {Promise<import("@pixiv/three-vrm").VRM>}
      */
     async loadVrmModel(path) {
         const vrmLoader = new Vrm.Loader();
