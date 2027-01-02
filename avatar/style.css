@@ -18,6 +18,7 @@ body {
 #app {
     width: 100%;
     height: 100%;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
 }
@@ -73,8 +74,17 @@ body {
     display: none;
 }
 
+#workspace {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: row;
+}
+
 #canvas-container {
     flex: 1;
+    min-width: 0;
     min-height: 0;
     position: relative;
     overflow: hidden;
@@ -87,26 +97,29 @@ body {
 }
 
 #controls {
-    flex: 0 0 auto;
-    min-height: 64px;
-    max-height: 35vh;
-    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    flex: 0 0 clamp(120px, 22vw, 200px);
+    min-height: 0;
+    padding: 12px 10px calc(12px + env(safe-area-inset-bottom));
+    padding-right: calc(10px + env(safe-area-inset-right));
 
     display: flex;
-    flex-wrap: wrap;
-    align-content: center;
-    align-items: center;
-    justify-content: center;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
     gap: 8px;
 
+    overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior: contain;
     background: #191e2b;
 }
 
 button {
-    flex: 0 1 auto;
+    flex: 0 0 auto;
+    width: 100%;
     max-width: 100%;
-    padding: 10px 20px;
+    padding: 10px 12px;
 
     color: white;
     background: #35415c;
@@ -115,6 +128,7 @@ button {
     border-radius: 8px;
 
     font-size: 14px;
+    overflow-wrap: anywhere;
 }
 
 button.button--camera {
