@@ -4,6 +4,10 @@ import {
     VRMLoaderPlugin,
     VRMUtils
 } from "@pixiv/three-vrm";
+import {
+    VrmLoadError,
+    VrmDataNotFoundError
+} from "../Errors/index.js";
 
 /**
  * VRMモデルの読み込みを担当するクラス
@@ -30,17 +34,20 @@ export default class VrmLoader {
                 path,
 
                 (gltf) => {
-                    const vrm = gltf.userData.vrm;
+                    const vrm = gltf?.userData?.vrm;
 
                     if (!vrm) {
-                        reject(new Error("VRM data not found in GLTF."));
+                        reject(new VrmDataNotFoundError(path));
                         return;
                     }
 
-                    // VRM 0.x形式の向きを調整
-                    VRMUtils.rotateVRM0(vrm);
-
-                    resolve(vrm);
+                    try {
+                        // VRM 0.x形式の向きを調整
+                        VRMUtils.rotateVRM0(vrm);
+                        resolve(vrm);
+                    } catch (error) {
+                        reject(new VrmLoadError(path, error));
+                    }
                 },
 
                 (progress) => {
@@ -50,7 +57,7 @@ export default class VrmLoader {
                 },
 
                 (error) => {
-                    reject(error);
+                    reject(new VrmLoadError(path, error));
                 }
             );
 
