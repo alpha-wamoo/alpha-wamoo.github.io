@@ -1,6 +1,11 @@
-
 import * as THREE from "three";
-import { Vrm, Renderer, CameraController, ErrorManager } from "./modules/index.js";
+import {
+    Vrm,
+    Renderer,
+    CameraController,
+    ErrorManager
+} from "./modules/index.js";
+import { ElementNotFoundError } from "./modules/Errors/index.js";
 
 const MODEL_PATH = "./models/sample_optimized.vrm";
 
@@ -14,8 +19,6 @@ export default class App {
             document.getElementById("error-title"),
             document.getElementById("error-details")
         );
-
-        if (!this.container) throw new Error("canvas-container not found");
 
         // Three.js関連
         this.scene = null;
@@ -41,15 +44,24 @@ export default class App {
 
     // アプリケーション初期化
     async init(vrmPath = MODEL_PATH) {
-        this.initScene();
-        this.initRenderer();
-        this.initCamera();
-        this.initLights();
-        this.initEvents();
+        try {
+            if (!this.container) {
+                throw new ElementNotFoundError("canvas-container");
+            }
 
-        this.start();
+            this.initScene();
+            this.initRenderer();
+            this.initCamera();
+            this.initLights();
+            this.initEvents();
 
-        await this.loadVrm(vrmPath);
+            this.start();
+
+            await this.loadVrm(vrmPath);
+        } catch (error) {
+            this.status && (this.status.textContent = "Initialization Error");
+            this.errorManager.show(error, "Application Initialization Failed");
+        }
     }
 
     // シーン初期化
@@ -62,7 +74,8 @@ export default class App {
     initRenderer() {
         this.renderer = new Renderer(
             this.container,
-            this.status
+            this.status,
+            error => this.errorManager.show(error, "Renderer Error")
         );
     }
 
@@ -90,7 +103,6 @@ export default class App {
         );
 
         directionalLight.position.set(2, 4, 3);
-
         this.scene.add(directionalLight);
     }
 
@@ -112,9 +124,11 @@ export default class App {
                     const percent =
                         progress.loaded / progress.total * 100;
 
-                    this.status.textContent =
-                        `Loading: ${percent.toFixed(0)}%`;
-                } else {
+                    if (this.status) {
+                        this.status.textContent =
+                            `Loading: ${percent.toFixed(0)}%`;
+                    }
+                } else if (this.status) {
                     this.status.textContent = "Loading model...";
                 }
             });
@@ -125,12 +139,12 @@ export default class App {
             this.initVrmControllers(vrm);
             this.createExpressionButtons();
 
-            this.status.textContent = "Model Loaded";
+            if (this.status) this.status.textContent = "Model Loaded";
 
             console.log("VRM loaded:", vrm);
 
         } catch (error) {
-            this.status.textContent = "Model Load Error";
+            if (this.status) this.status.textContent = "Model Load Error";
             this.errorManager.show(error, "VRM Loading Failed");
         }
     }
@@ -252,5 +266,4 @@ export default class App {
         this.cameraController?.dispose();
         this.renderer?.dispose();
     }
-
 }
