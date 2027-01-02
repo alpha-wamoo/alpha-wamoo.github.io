@@ -242,8 +242,8 @@ export default class App {
 
         try {
             if (this.currVrm) {
-                this.animationManager?.update(deltaTime);
                 this.currVrm.update(deltaTime);
+                this.animationManager?.update(deltaTime);
 
                 this.vrmBlinkController?.update(deltaTime);
                 this.vrmGazeController?.update(deltaTime);
