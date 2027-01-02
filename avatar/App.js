@@ -8,7 +8,7 @@ import {
 } from "./modules/index.js";
 import { ElementNotFoundError } from "./modules/Errors/index.js";
 
-const MODEL_PATH = "./models/sample_optimized.vrm";
+const MODEL_PATH_DEFAULT = "./models/sample_optimized.vrm";
 
 export default class App {
     constructor() {
@@ -45,7 +45,7 @@ export default class App {
     }
 
     // アプリケーション初期化
-    async init(vrmPath = MODEL_PATH) {
+    async init(vrmPath = MODEL_PATH_DEFAULT) {
         try {
             if (!this.container) {
                 throw new ElementNotFoundError("canvas-container");
@@ -66,13 +66,13 @@ export default class App {
         }
     }
 
-    // シーン初期化
+    /** シーン初期化 */
     initScene() {
         this.scene = new THREE.Scene();
         this.scene.background = new THREE.Color(0x10131c);
     }
 
-    // Renderer初期化
+    /** Renderer初期化 */
     initRenderer() {
         this.renderer = new Renderer(
             this.container,
@@ -81,7 +81,7 @@ export default class App {
         );
     }
 
-    // Camera初期化
+    /** Camera初期化 */
     initCamera() {
         this.cameraController = new CameraController(
             this.container,
@@ -89,7 +89,7 @@ export default class App {
         );
     }
 
-    // ライティング初期化
+    /** ライティング初期化 */
     initLights() {
         const ambientLight = new THREE.HemisphereLight(
             0xffffff,
@@ -108,7 +108,7 @@ export default class App {
         this.scene.add(directionalLight);
     }
 
-    // イベント登録
+    /** イベント登録 */
     initEvents() {
         window.addEventListener("resize", this.resizeHandler);
 
@@ -116,8 +116,8 @@ export default class App {
         ?.addEventListener("click", this.resetCameraHandler);
     }
 
-    // VRM読み込み
-    async loadVrm(path = MODEL_PATH) {
+    /** VRM読み込み */
+    async loadVrm(path = MODEL_PATH_DEFAULT) {
         const vrmLoader = new Vrm.Loader();
 
         try {
@@ -144,6 +144,7 @@ export default class App {
             // デフォルトの待機モーションを読み込み、ループ再生する
             try {
                 await this.animationManager.load("./animations/idle/idle.glb");
+                this.currVrm.humanoid.autoUpdateHumanBones = false;
                 this.animationManager.play("Idle", {
                     loop: true,
                     fadeDuration: 0.5
@@ -162,7 +163,7 @@ export default class App {
         }
     }
 
-    // VRMコントローラー初期化
+    /** VRMコントローラー初期化 */
     initVrmControllers(vrm) {
         this.vrmExpressionManager = new Vrm.ExpressionManager(vrm, {
             neutral: "neutral",
@@ -190,7 +191,7 @@ export default class App {
         this.animationManager = new Animation.AnimationManager(vrm);
     }
 
-    // 表情ボタン生成
+    /** 表情ボタン生成 */
     createExpressionButtons() {
         if (!this.controls) return;
 
@@ -212,7 +213,7 @@ export default class App {
         }
     }
 
-    // アニメーション開始
+    /** アニメーション開始 */
     start() {
         if (this.isRunning) return;
 
@@ -221,7 +222,7 @@ export default class App {
         this.animate();
     }
 
-    // アニメーション停止
+    /** アニメーション停止 */
     stop() {
         this.isRunning = false;
 
@@ -231,7 +232,7 @@ export default class App {
         }
     }
 
-    // アニメーション更新
+    /** アニメーション更新 */
     animate() {
         if (!this.isRunning) return;
 
@@ -260,7 +261,7 @@ export default class App {
         }
     }
 
-    // 画面サイズ変更
+    /** 画面サイズ変更 */
     resize() {
         const width = this.container.clientWidth;
         const height = this.container.clientHeight;
@@ -273,7 +274,7 @@ export default class App {
         }
     }
 
-    // カメラリセット
+    /** カメラリセット */
     resetCamera() {
         try {
             this.cameraController.reset();
@@ -282,7 +283,7 @@ export default class App {
         }
     }
 
-    // アプリケーション終了処理
+    /** アプリケーション終了処理 */
     dispose() {
         this.stop();
 
