@@ -87,17 +87,25 @@ body {
 }
 
 #controls {
-    height: 64px;
-    flex-shrink: 0;
+    flex: 0 0 auto;
+    min-height: 64px;
+    max-height: 35vh;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
 
     display: flex;
+    flex-wrap: wrap;
+    align-content: center;
     align-items: center;
     justify-content: center;
+    gap: 8px;
 
+    overflow-y: auto;
     background: #191e2b;
 }
 
 button {
+    flex: 0 1 auto;
+    max-width: 100%;
     padding: 10px 20px;
 
     color: white;

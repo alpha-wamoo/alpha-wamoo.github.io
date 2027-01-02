@@ -37,6 +37,7 @@ export default class App {
 
         // アニメーション関連
         this.animationManager = null;
+        this.oneShotAnimationAction = null;
         this.clock = new THREE.Clock();
         this.animationFrameId = null;
         this.isRunning = false;
@@ -45,6 +46,8 @@ export default class App {
         this.resizeHandler = this.resize.bind(this);
         this.resetCameraHandler = this.resetCamera.bind(this);
         this.animateHandler = this.animate.bind(this);
+        this.animationFinishedHandler =
+            this.handleAnimationFinished.bind(this);
     }
 
     // アプリケーション初期化
@@ -130,6 +133,7 @@ export default class App {
             this.configureVrm(vrm);
             this.initVrmControllers(vrm);
             this.createExpressionButtons();
+            this.createAnimationButtons();
 
             await this.loadDefaultAnimation();
 
@@ -220,6 +224,10 @@ export default class App {
         });
 
         this.animationManager = new AnimationManager(vrm);
+        this.animationManager.mixer.addEventListener(
+            "finished",
+            this.animationFinishedHandler
+        );
     }
 
     /** 表情ボタン生成 */
@@ -242,6 +250,69 @@ export default class App {
 
             this.controls.appendChild(button);
         }
+    }
+
+    /**
+     * 待機モーション以外のアニメーションボタンを生成する
+     */
+    createAnimationButtons() {
+        if (!this.controls) return;
+
+        const animationLabels = {
+            [Animations.JUMP]: "ジャンプ"
+        };
+
+        for (const [key, animation] of Object.entries(Animations)) {
+            if (animation === Animations.IDLE) continue;
+
+            const button = document.createElement("button");
+            button.textContent = animationLabels[animation] ?? key;
+            button.id = `animation-${animation}`;
+
+            button.addEventListener("click", async () => {
+                button.disabled = true;
+
+                try {
+                    if (!this.animationManager
+                        .getAvailableAnimations()
+                        .includes(animation)) {
+                        await this.animationManager.load(animation);
+                    }
+
+                    this.oneShotAnimationAction =
+                        this.animationManager.play(animation, {
+                            loop: false,
+                            fadeDuration: 0.15,
+                            clampWhenFinished: true
+                        });
+                } catch (error) {
+                    this.errorManager.show(
+                        error,
+                        "Animation Playback Failed"
+                    );
+                } finally {
+                    button.disabled = false;
+                }
+            });
+
+            this.controls.appendChild(button);
+        }
+    }
+
+    /**
+     * 一度だけ再生するモーションの終了後、待機モーションへ戻す
+     * @param {import("three").Event & {
+     *   action: import("three").AnimationAction
+     * }} event
+     */
+    handleAnimationFinished(event) {
+        if (event.action !== this.oneShotAnimationAction) return;
+
+        this.oneShotAnimationAction = null;
+        this.animationManager.play(Animations.IDLE, {
+            loop: true,
+            fadeDuration: 0.3
+        });
     }
 
     /** アニメーション開始 */
@@ -324,6 +395,10 @@ export default class App {
             .getElementById("reset-camera")
             ?.removeEventListener("click", this.resetCameraHandler);
 
+        this.animationManager?.mixer.removeEventListener(
+            "finished",
+            this.animationFinishedHandler
+        );
         this.animationManager?.dispose();
         this.cameraController?.dispose();
         this.renderer?.dispose();
