@@ -4,15 +4,14 @@ import {
     Renderer,
     CameraController,
     ErrorManager,
-    UIManager
+    UIManager,
+    Models
 } from "./modules/index.js";
 import {
     AnimationManager,
     Animations
 } from "./modules/Animation/index.js";
 import { ElementNotFoundError } from "./modules/Errors/index.js";
-
-const MODEL_PATH_DEFAULT = "./models/sample_optimized.vrm";
 
 export default class App {
     constructor() {
@@ -54,7 +53,7 @@ export default class App {
     }
 
     // アプリケーション初期化
-    async init(vrmPath = MODEL_PATH_DEFAULT) {
+    async init(vrmPath = Models.default) {
         try {
             if (!this.container) {
                 throw new ElementNotFoundError("canvas-container");
@@ -149,7 +148,7 @@ export default class App {
      * VRMの読み込みから初期モーションの設定までを管理する
      * @param {string} path VRMファイルのパス
      */
-    async loadVrm(path = MODEL_PATH_DEFAULT) {
+    async loadVrm(path = Models.default) {
         try {
             const vrm = await this.loadVrmModel(path);
 
