@@ -180,9 +180,9 @@ export default class App {
      */
     async loadDefaultAnimation() {
         try {
-            await this.animationManager.load("./animations/idle/idle.glb");
+            await this.animationManager.load(Animation.Animations.IDLE);
 
-            this.animationManager.play("Idle", {
+            this.animationManager.play(Animation.Animations.IDLE, {
                 loop: true,
                 fadeDuration: 0.5
             });

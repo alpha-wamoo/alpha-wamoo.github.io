@@ -1,11 +1,26 @@
 import { AnimationMixer, LoopOnce, LoopRepeat } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import Animations from "./Animations.js";
 import { AnimationError } from "../Errors/index.js";
 
+const ANIMATION_DEFINITIONS = {
+    [Animations.IDLE]: {
+        path: "./animations/idle/idle.glb",
+        clipName: "Idle"
+    },
+    [Animations.JUMP]: {
+        path: "./animations/jump/jump.glb",
+        clipName: "Jump"
+    }
+};
+
 /**
- * 外部GLBで定義されたアニメーションをVRMモデル上で管理するクラス
+ * enumで指定された外部GLBアニメーションをVRMモデル上で管理するクラス。
  *
- * モーション側とVRM側で、ボーン名・階層・Transform構造が対応していることを前提とする。
+ * 各アニメーションのファイルパスとクリップ名は
+ * ANIMATION_DEFINITIONSで一元管理する。
+ * モーション側とVRM側で、ボーン名・階層・Transform構造が
+ * 対応していることを前提とする。
  */
 export default class AnimationManager {
 
@@ -23,7 +38,7 @@ export default class AnimationManager {
         this.loader = new GLTFLoader();
         this.mixer = new AnimationMixer(vrm.scene);
 
-        /** @type {Map<string, import("three").AnimationClip>} */
+        /** @type {Map<string, import("three").AnimationClip>} enum値をキーにした読み込み済みクリップ */
         this.clips = new Map();
 
         /** @type {import("three").AnimationAction | null} */
@@ -36,56 +51,62 @@ export default class AnimationManager {
     }
 
     /**
-     * GLBファイルからアニメーションクリップを読み込む
-     * @param {string} path
-     * @returns {Promise<string[]>} 読み込んだクリップ名
+     * enumで指定されたアニメーションのGLBを読み込む
+     * @param {string} animation Animationsの値
+     * @returns {Promise<string>} 読み込んだアニメーションenum値
      */
-    async load(path) {
+    async load(animation) {
         this.assertActive();
 
-        try {
-            const gltf = await this.loader.loadAsync(path);
-            const animations = gltf.animations ?? [];
+        const definition = ANIMATION_DEFINITIONS[animation];
 
-            if (animations.length === 0) {
+        if (!definition) {
+            throw new AnimationError(
+                `Unknown animation: ${animation}`,
+                { code: "ANIMATION_NOT_FOUND", animation }
+            );
+        }
+
+        if (this.clips.has(animation)) {
+            throw new AnimationError(
+                `Animation is already loaded: ${animation}`,
+                { code: "ANIMATION_DUPLICATE", animation }
+            );
+        }
+
+        try {
+            const gltf = await this.loader.loadAsync(definition.path);
+            const clip = gltf.animations?.find(
+                candidate => candidate.name === definition.clipName
+            );
+
+            if (!clip) {
                 throw new AnimationError(
-                    `No animation clips found in: ${path}`,
-                    { code: "ANIMATION_NOT_FOUND", path }
+                    `Animation clip "${definition.clipName}" not found in: ${definition.path}`,
+                    {
+                        code: "ANIMATION_NOT_FOUND",
+                        path: definition.path,
+                        clipName: definition.clipName
+                    }
                 );
             }
 
-            const namedClips = animations.map((clip, index) => ({
-                clip,
-                name: clip.name?.trim() || `Animation_${this.clips.size + index + 1}`
-            }));
-            const namesInFile = new Set();
+            this.bindClipTracks(clip, definition.path);
+            this.clips.set(animation, clip);
 
-            for (const { name } of namedClips) {
-                if (this.clips.has(name) || namesInFile.has(name)) {
-                    throw new AnimationError(
-                        `An animation named "${name}" is already loaded`,
-                        { code: "ANIMATION_DUPLICATE", path }
-                    );
-                }
-
-                namesInFile.add(name);
-            }
-
-            for (const { clip, name } of namedClips) {
-                this.bindClipTracks(clip, path);
-                clip.name = name;
-                this.clips.set(name, clip);
-            }
-
-            return namedClips.map(({ name }) => name);
+            return animation;
         } catch (error) {
             if (error instanceof AnimationError) {
                 throw error;
             }
 
             throw new AnimationError(
-                `Failed to load animation: ${path}`,
-                { code: "ANIMATION_LOAD_FAILED", cause: error, path }
+                `Failed to load animation: ${animation}`,
+                {
+                    code: "ANIMATION_LOAD_FAILED",
+                    cause: error,
+                    path: definition.path
+                }
             );
         }
     }
@@ -141,8 +162,8 @@ export default class AnimationManager {
     }
 
     /**
-     * 読み込み済みアニメーションを再生する
-     * @param {string} name
+     * enumで指定された読み込み済みアニメーションを再生する
+     * @param {string} animation Animationsの値
      * @param {{
      *   loop?: boolean,
      *   fadeDuration?: number,
@@ -151,7 +172,7 @@ export default class AnimationManager {
      * }} [options]
      * @returns {import("three").AnimationAction}
      */
-    play(name, {
+    play(animation, {
         loop = true,
         fadeDuration = 0.25,
         timeScale = 1,
@@ -159,12 +180,19 @@ export default class AnimationManager {
     } = {}) {
         this.assertActive();
 
-        const clip = this.clips.get(name);
+        if (!ANIMATION_DEFINITIONS[animation]) {
+            throw new AnimationError(
+                `Unknown animation: ${animation}`,
+                { code: "ANIMATION_NOT_FOUND", animation }
+            );
+        }
+
+        const clip = this.clips.get(animation);
 
         if (!clip) {
             throw new AnimationError(
-                `Animation not found: ${name}`,
-                { code: "ANIMATION_NOT_FOUND" }
+                `Animation has not been loaded: ${animation}`,
+                { code: "ANIMATION_NOT_LOADED", animation }
             );
         }
 
@@ -194,7 +222,7 @@ export default class AnimationManager {
             return action;
         } catch (error) {
             throw new AnimationError(
-                `Failed to play animation: ${name}`,
+                `Failed to play animation: ${animation}`,
                 { code: "ANIMATION_PLAY_FAILED", cause: error }
             );
         }
@@ -238,7 +266,7 @@ export default class AnimationManager {
     }
 
     /**
-     * 読み込み済みアニメーション名を取得する
+     * 読み込み済みアニメーションenum値を取得する
      * @returns {string[]}
      */
     getAvailableAnimations() {

@@ -39,11 +39,14 @@ After exporting, place the generated file at:
 
 `avatar/animations/idle/idle.glb`
 
-Then load it with the existing manager:
+The application selects this asset through the `Animations.IDLE` enum value. The manager resolves the GLB path and the `Idle` clip name internally:
 
 ```js
-await this.animationManager.load("./animations/idle/idle.glb");
-this.animationManager.play("Idle", { loop: true, fadeDuration: 0.5 });
+await this.animationManager.load(Animations.IDLE);
+this.animationManager.play(Animations.IDLE, {
+    loop: true,
+    fadeDuration: 0.5
+});
 ```
 
 The GLB has not been generated or tested in Blender in this repository. In particular,

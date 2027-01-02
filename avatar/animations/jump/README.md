@@ -28,11 +28,11 @@ The script targets the humanoid bone names used by the repository. It does not m
 
 ## Runtime
 
-The existing `AnimationManager` loads animation clips from GLB and binds tracks to matching nodes in the loaded VRM. Load the clip and play it once:
+The `Animations.JUMP` enum value identifies this asset. `AnimationManager` resolves the GLB path and the `Jump` clip name internally, then binds tracks to matching nodes in the loaded VRM:
 
 ```js
-await this.animationManager.load("./animations/jump/jump.glb");
-this.animationManager.play("Jump", {
+await this.animationManager.load(Animations.JUMP);
+this.animationManager.play(Animations.JUMP, {
     loop: false,
     fadeDuration: 0.15,
     clampWhenFinished: true
