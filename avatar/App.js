@@ -1,11 +1,14 @@
 import * as THREE from "three";
 import {
     Vrm,
-    Animation,
     Renderer,
     CameraController,
     ErrorManager
 } from "./modules/index.js";
+import {
+    AnimationManager,
+    Animations
+} from "./modules/Animation/index.js";
 import { ElementNotFoundError } from "./modules/Errors/index.js";
 
 const MODEL_PATH_DEFAULT = "./models/sample_optimized.vrm";
@@ -180,9 +183,9 @@ export default class App {
      */
     async loadDefaultAnimation() {
         try {
-            await this.animationManager.load(Animation.Animations.IDLE);
+            await this.animationManager.load(Animations.IDLE);
 
-            this.animationManager.play(Animation.Animations.IDLE, {
+            this.animationManager.play(Animations.IDLE, {
                 loop: true,
                 fadeDuration: 0.5
             });
@@ -216,7 +219,7 @@ export default class App {
             smoothness: 3.0
         });
 
-        this.animationManager = new Animation.AnimationManager(vrm);
+        this.animationManager = new AnimationManager(vrm);
     }
 
     /** 表情ボタン生成 */
