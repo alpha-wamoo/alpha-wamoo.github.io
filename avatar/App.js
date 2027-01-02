@@ -243,6 +243,7 @@ export default class App {
             this.uiManager.placeButton({
                 id: `expression-${exprKey}`,
                 label: exprName,
+                variant: "expression",
                 onClick: () => {
                     this.vrmExpressionManager.setExpression(exprKey);
                 }
@@ -264,6 +265,7 @@ export default class App {
             this.uiManager.placeButton({
                 id: `animation-${animation}`,
                 label: animationLabels[animation] ?? key,
+                variant: "animation",
                 onClick: async event => {
                     const button = event.currentTarget;
                     button.disabled = true;
