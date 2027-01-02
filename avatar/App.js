@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import {
     Vrm,
+    Animation,
     Renderer,
     CameraController,
     ErrorManager
@@ -32,6 +33,7 @@ export default class App {
         this.vrmGazeController = null;
 
         // アニメーション関連
+        this.animationManager = null;
         this.clock = new THREE.Clock();
         this.animationFrameId = null;
         this.isRunning = false;
@@ -173,6 +175,8 @@ export default class App {
             verticalRange: 1,
             smoothness: 3.0
         });
+
+        this.animationManager = new Animation.AnimationManager(vrm);
     }
 
     // 表情ボタン生成
@@ -225,14 +229,15 @@ export default class App {
 
         const deltaTime = this.clock.getDelta();
 
-        if (this.currVrm) {
-            this.currVrm.update(deltaTime);
-
-            this.vrmBlinkController?.update(deltaTime);
-            this.vrmGazeController?.update(deltaTime);
-        }
-
         try {
+            if (this.currVrm) {
+                this.animationManager?.update(deltaTime);
+                this.currVrm.update(deltaTime);
+
+                this.vrmBlinkController?.update(deltaTime);
+                this.vrmGazeController?.update(deltaTime);
+            }
+
             this.cameraController.update();
             this.renderer.render(
                 this.scene,
@@ -276,6 +281,7 @@ export default class App {
             .getElementById("reset-camera")
             ?.removeEventListener("click", this.resetCameraHandler);
 
+        this.animationManager?.dispose();
         this.cameraController?.dispose();
         this.renderer?.dispose();
     }
