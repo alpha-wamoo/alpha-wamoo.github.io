@@ -18,16 +18,16 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x10131c);
 
 
+// Renderer
+const renderer = new Renderer(container, status);
+
+
 // Camera
 const cameraController = new CameraController(
     container,
     renderer.domElement
 );
 const camera = cameraController.instance;
-
-
-// Renderer
-const renderer = new Renderer(container, status);
 
 
 // ライティング
