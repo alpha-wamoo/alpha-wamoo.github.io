@@ -15,14 +15,21 @@ export default class UIManager {
      * @param {string} options.id ボタンのHTML id
      * @param {string} options.label ボタンに表示するテキスト
      * @param {(event: MouseEvent) => void} options.onClick クリック時の処理
+     * @param {"expression" | "animation"} [options.variant="expression"] ボタンの表示スタイル
      * @returns {HTMLButtonElement | null} 配置したボタン。コンテナがない場合はnull
      */
-    placeButton({ id, label, onClick }) {
+    placeButton({
+        id,
+        label,
+        onClick,
+        variant = "expression"
+    }) {
         if (!this.container) return null;
 
         const button = document.createElement("button");
         button.id = id;
         button.textContent = label;
+        button.classList.add(`button--${variant}`);
         button.addEventListener("click", onClick);
 
         this.container.appendChild(button);
