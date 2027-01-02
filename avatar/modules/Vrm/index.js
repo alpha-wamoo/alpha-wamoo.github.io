@@ -1,11 +1,4 @@
-import BlinkController from "./VrmBlinkController.js";
-import GazeController from "./VrmGazeController.js";
-import ExpressionManager from "./VrmExpressionManager.js";
-import Loader from "./VrmLoader.js";
-
-export {
-    BlinkController,
-    GazeController,
-    ExpressionManager,
-    Loader
-};
+export {default as Loader} from "./VrmLoader.js";
+export {default as BlinkController} from "./VrmBlinkController.js";
+export {default as GazeController} from "./VrmGazeController.js";
+export {default as ExpressionManager} from "./VrmExpressionManager.js";
