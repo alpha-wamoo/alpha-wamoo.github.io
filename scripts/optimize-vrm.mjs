@@ -4,7 +4,7 @@ import path from "node:path";
 import sharp from "sharp";
 
 const MODEL_DIR = path.resolve("avatar/models");
-const MAX_DIMENSION = 2048;
+const MAX_DIMENSION = 1024;
 const OUTPUT_SUFFIX = "_optimized";
 
 const GLB_MAGIC = 0x46546c67;
