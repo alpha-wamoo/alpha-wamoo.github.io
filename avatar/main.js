@@ -1,10 +1,8 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-// import Vrm.ExpressionManager from "./modules/Vrm/VrmExpressionManager.js";
-// import Vrm.BlinkController from "./modules/Vrm/VrmBlinkController.js";
-// import Vrm.GazeController from "./modules/Vrm/VrmGazeController.js";
-// import Vrm.Loader from "./modules/Vrm/VrmLoader.js";
 import * as Vrm from "./modules/Vrm/index.js";
+import Renderer from "./modules/Renderer.js";
+import CameraController from "./modules/CameraController.js";
 
 // 基本設定
 const MODEL_PATH = "./models/sample_optimized.vrm";
@@ -20,68 +18,16 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x10131c);
 
 
-// カメラ
-const camera = new THREE.PerspectiveCamera(
-    35,
-    container.clientWidth / container.clientHeight,
-    0.1,
-    100
+// Camera
+const cameraController = new CameraController(
+    container,
+    renderer.domElement
 );
-
-camera.position.set(0, 1.5, 5);
-camera.lookAt(0, 1, 0);
+const camera = cameraController.instance;
 
 
 // Renderer
-const renderer = new THREE.WebGLRenderer({
-    antialias: true
-});
-
-renderer.domElement.addEventListener(
-    "webglcontextlost",
-    (event) => {
-        event.preventDefault();
-        console.error("WebGL context lost");
-        status.textContent = "WebGL Context Lost";
-    }
-);
-
-renderer.domElement.addEventListener(
-    "webglcontextrestored",
-    () => {
-        console.log("WebGL context restored");
-    }
-);
-
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(container.clientWidth, container.clientHeight);
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-container.appendChild(renderer.domElement);
-
-
-// カメラ操作
-const controls = new OrbitControls(camera, renderer.domElement);
-
-// 注視点
-controls.target.set(0, 1, 0);
-
-// 滑らかな操作
-controls.enableDamping = true;
-controls.dampingFactor = 0.08;
-
-// 回転速度
-controls.rotateSpeed = 0.7;
-
-// ズーム制限
-controls.minDistance = 1.5;
-controls.maxDistance = 8;
-
-// 上下方向の回転制限
-controls.minPolarAngle = 0.2;
-controls.maxPolarAngle = Math.PI * 0.85;
-
-controls.update();
+const renderer = new Renderer(container, status);
 
 
 // ライティング
@@ -108,7 +54,7 @@ let currVrm = null;
 const vrmLoader = new Vrm.Loader();
 vrmLoader.load(
     MODEL_PATH,
-    (progress) => {
+    progress => {
         if (progress.total > 0) {
             const percent = progress.loaded / progress.total * 100;
             status.textContent = `Loading: ${percent.toFixed(0)}%`;
@@ -116,7 +62,7 @@ vrmLoader.load(
             status.textContent = "Loading model...";
         }
     }
-).then((vrm) => {
+).then(vrm => {
     // シーンに追加
     currVrm = vrm;
     scene.add(vrm.scene);
@@ -169,7 +115,7 @@ vrmLoader.load(
 
         document.getElementById("controls").appendChild(button);
     }
-}).catch((error) => {
+}).catch(error => {
     console.error("VRM loading failed:", error);
     status.textContent = "Model Load Error";
 });
@@ -194,8 +140,7 @@ function animate() {
         }
     }
 
-    controls.update();
-
+    cameraController.update(deltaTime);
     renderer.render(scene, camera);
 }
 
@@ -208,10 +153,8 @@ function resize() {
     const width = container.clientWidth;
     const height = container.clientHeight;
 
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-
-    renderer.setSize(width, height);
+    cameraController.resize(width, height);
+    renderer.resize(width, height);
 }
 
 window.addEventListener("resize", resize);
@@ -219,8 +162,5 @@ window.addEventListener("resize", resize);
 
 // ボタン押下
 document.getElementById("reset-camera").onclick = () => {
-    camera.position.set(0, 1.5, 5);
-    controls.target.set(0, 1, 0);
-
-    controls.update();
+    cameraController.reset();
 };
